@@ -67,4 +67,24 @@ public class GameFacade {
         if (isGameOver()) return;
         currentPlayer = (currentPlayer == playerOne) ? playerTwo : playerOne;
     }
+
+    // Memento: GameFacade is the originator
+
+    // make a memento of the current game
+    public GameMemento storeInMemento() {
+        return new GameMemento(board.getGrid(), currentPlayer == playerOne, winner, isDraw);
+    }
+
+    // put the game back to how it was in the memento
+    public void restoreFromMemento(GameMemento memento) {
+        Cell[][] savedGrid = memento.getSavedGrid();
+        for (int row = 0; row < savedGrid.length; row++) {
+            for (int col = 0; col < savedGrid[row].length; col++) {
+                Board.setCell(board, row, col, savedGrid[row][col]);
+            }
+        }
+        currentPlayer = memento.isPlayerOneTurn() ? playerOne : playerTwo;
+        winner = memento.getSavedWinner();
+        isDraw = memento.isSavedDraw();
+    }
 }

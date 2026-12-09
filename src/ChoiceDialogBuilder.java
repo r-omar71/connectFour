@@ -18,6 +18,7 @@ public class ChoiceDialogBuilder implements DialogBuilder{
     }
 
     private final Window parent;
+    private final Theme theme;   // current theme, taken once when the builder is created
     private  String windowTitle;
     private String title;
     private String subtitle;
@@ -31,8 +32,9 @@ public class ChoiceDialogBuilder implements DialogBuilder{
     private int defaultValue;
 
 
-    public ChoiceDialogBuilder(Window parent){
+    public ChoiceDialogBuilder(Window parent, Theme theme){
         this.parent= parent;
+        this.theme= theme;
         reset();
     }
 
@@ -105,7 +107,7 @@ public class ChoiceDialogBuilder implements DialogBuilder{
         
         //القالب الاساسي
         JPanel panel = new JPanel(new BorderLayout(0, horizontal ? 24 : 20));
-        panel.setBackground(new Color(10, 10, 28));
+        panel.setBackground(theme.getBackground());
         panel.setBorder(horizontal
                 ? BorderFactory.createEmptyBorder(36, 48, 32, 48)
                 : BorderFactory.createEmptyBorder(30, 40, 30, 40));
@@ -113,7 +115,7 @@ public class ChoiceDialogBuilder implements DialogBuilder{
         // النص الكبير
         JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
         titleLabel.setFont(new Font("Georgia", Font.BOLD, 26));
-        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setForeground(theme.getText());
 
         //قالب الازرار
         JPanel buttonsPanel = new JPanel(horizontal
@@ -136,7 +138,7 @@ public class ChoiceDialogBuilder implements DialogBuilder{
             if (subtitle != null) {
                 JLabel subtitleLabel = new JLabel(subtitle, SwingConstants.CENTER);
                 subtitleLabel.setFont(new Font("Georgia", Font.ITALIC, 14));
-                subtitleLabel.setForeground(new Color(160, 160, 200));
+                subtitleLabel.setForeground(theme.getSubText());
                 center.add(subtitleLabel, BorderLayout.NORTH);
             }
             center.add(buttonsPanel, BorderLayout.CENTER);
@@ -160,12 +162,12 @@ public class ChoiceDialogBuilder implements DialogBuilder{
             protected void paintComponent(Graphics g){
                 Graphics2D g2= (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getModel().isRollover() ? accent : new Color(25, 25, 55));
+                g2.setColor(getModel().isRollover() ? accent : theme.getButtonBackground());
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
                 g2.setColor(accent);
                 g2.setStroke(new BasicStroke(2));
                 g2.drawRoundRect(1, 1, getWidth() - 2, getHeight() - 2, 12,12);
-                g2.setColor(getModel().isRollover() ? Color.BLACK : Color.WHITE);
+                g2.setColor(getModel().isRollover() ? Color.BLACK : theme.getText());
                 g2.setFont(new Font("Georgia", Font.BOLD, fontSize));
                 FontMetrics fm = g2.getFontMetrics();
                 int x = (getWidth() - fm.stringWidth(getText())) / 2;

@@ -3,15 +3,27 @@ import java.util.Random;
 
 public class GameWindow extends JFrame {
 
-    public GameWindow() {
+    private final ThemeManager themeManager;
+
+    public GameWindow(ThemeManager themeManager) {
+        this.themeManager = themeManager;
+
         setTitle("Connect 4");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
 
-        // Show mode selection dialog
-        DialogBuilder modeBuilder = new ChoiceDialogBuilder(this);
-        ModeDialog modeDialog = new ModeDialog(modeBuilder);
-        int mode = modeDialog.construct();
+        // Show mode selection dialog.
+        // "Change Theme" switches the theme and shows the dialog again with the new colours
+        int mode;
+        do {
+            DialogBuilder modeBuilder = new ChoiceDialogBuilder(this, themeManager.getState());
+            ModeDialog modeDialog = new ModeDialog(modeBuilder);
+            mode = modeDialog.construct();
+            if (mode == ModeDialog.CHANGE_THEME) {
+                themeManager.setState(themeManager.getState().next());
+            }
+        } while (mode == ModeDialog.CHANGE_THEME);
+
         if (mode == ModeDialog.CANCELLED) {
             System.exit(0);
         }
@@ -24,7 +36,7 @@ public class GameWindow extends JFrame {
         // Build players based on chosen mode
         int difficulty = 0;
         if (mode == ModeDialog.HUMAN_VS_AI ) {
-            DialogBuilder difficultyBuilder = new ChoiceDialogBuilder(this);
+            DialogBuilder difficultyBuilder = new ChoiceDialogBuilder(this, themeManager.getState());
             DifficultyDialog difficultyDialog = new DifficultyDialog(difficultyBuilder);
             difficulty = difficultyDialog.construct();
             if (difficulty == DifficultyDialog.CANCELLED) {
@@ -58,7 +70,13 @@ public class GameWindow extends JFrame {
 
 
         GameFacade game = new GameFacade(playerOne, playerTwo);
-        add(new BoardPanel(game));
+        GameSaveManager saveManager = new GameSaveManager();   // caretaker
+        BoardPanel boardPanel = new BoardPanel(game, themeManager, saveManager);
+        add(boardPanel);
+
+        SettingsMenuBar menuBar = new SettingsMenuBar(themeManager);
+        menuBar.add(new GameMenu(themeManager, boardPanel, saveManager), 0);   // put Game before Settings
+        setJMenuBar(menuBar);
         pack();
         setLocationRelativeTo(null);
     }
